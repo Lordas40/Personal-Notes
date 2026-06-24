@@ -1,0 +1,15 @@
+@NoteBook.BackEnd_HostAddress = http://localhost:5168/api/notes
+
+### Gauti visus uzrasus
+GET {{NoteBook.BackEnd_HostAddress}}/api/notes
+Accept: application/json
+
+### Sukurti nauja uzrasa
+POST {{NoteBook.BackEnd_HostAddress}}/api/notes
+Content-Type: application/json
+
+{
+  "title": "Testinis užrašas iš Rider",
+  "content": "Šis užrašas sukurtas per .http failą",
+  "folderName": "Test"
+}

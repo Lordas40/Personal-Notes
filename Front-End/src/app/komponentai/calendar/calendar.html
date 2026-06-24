@@ -1,0 +1,183 @@
+<div class="absolute z-30 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl overflow-hidden flex flex-col select-none"
+     style="width: 900px; height: 550px; top: 120px; left: 250px;">
+     
+  <div class="bg-slate-900/80 px-4 py-3 flex justify-between items-center border-b border-slate-800">
+    <span class="text-indigo-400 font-bold tracking-widest text-sm font-mono">{{ t.cal_title }}</span>
+    <button (click)="onCloseClick()" class="text-slate-500 hover:text-rose-500 font-bold transition-colors cursor-pointer text-sm px-1.5 py-0.5 hover:bg-slate-800 rounded">✕</button>
+  </div>
+
+  <div class="flex-1 flex overflow-hidden">
+    <div class="flex-1 p-6 overflow-y-auto border-r border-slate-900 flex flex-col gap-4 relative">
+      <div class="text-center">
+        <button (click)="toggleDatePicker()" 
+            class="font-bold text-white uppercase tracking-wider hover:text-indigo-400 transition-colors cursor-pointer select-none">
+          {{ currentDate | date: (currentLang === 'lt' ? "yyyy 'm.' LLLL d 'd.'" : "MMMM d, yyyy") : '' : currentLang }} ▾
+        </button>
+      </div>
+
+    @if (isDatePickerOpen) {
+      <div class="absolute inset-x-6 top-16 bottom-6 bg-slate-950/95 border border-slate-800 rounded-xl p-4 flex flex-col gap-4 z-10 backdrop-blur-sm">
+      
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+            <button (click)="goToToday()" class="px-3 py-1 bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/30 text-indigo-400 hover:text-white text-xs font-medium rounded-lg transition-all cursor-pointer">
+               {{ t.cal_backToToday }}
+            </button>
+            <button (click)="isDatePickerOpen = false" class="text-slate-500 hover:text-white text-xs">{{ t.cal_close }}</button>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-1">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ t.cal_monthsTitle }}</span>
+            <div class="grid grid-cols-4 gap-1">
+              @for (month of t.months; track $index) {
+                <button (click)="selectMonth($index)"
+                    [class.bg-indigo-600]="currentDate.getMonth() === $index"
+                    class="py-1.5 text-xs rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800/60 text-slate-300 cursor-pointer transition-colors">
+                  {{ month }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{{ t.cal_yearsTitle }}</span>
+            <div class="grid grid-cols-4 gap-1">
+              @for (year of years; track year) {
+                <button (click)="selectYear(year)"
+                    [class.bg-indigo-600]="currentDate.getFullYear() === year"
+                    class="py-1.5 text-xs rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800/60 text-slate-300 cursor-pointer transition-colors">
+                  {{ year }}
+                </button>
+              }
+            </div>
+          </div>
+      </div>
+    }
+    @if (isFirstPopupOpen) {
+      <div class="absolute inset-x-6 top-16 bottom-6 bg-slate-950/95 border border-slate-800 rounded-xl p-4 flex flex-col gap-3 z-20 backdrop-blur-sm">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold text-indigo-400 uppercase">{{ t.cal_selectedDate }} {{ selectedDate | date: 'yyyy-MM-dd' }}</span>
+          <button (click)="isFirstPopupOpen = false" class="text-slate-500 hover:text-rose-500 text-xs font-bold">✕</button>
+        </div>
+    
+        <span class="text-[10px] text-slate-500 font-semibold uppercase">{{ t.cal_noteLabel }}</span>
+        <textarea #descInput 
+              class="flex-1 bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 resize-none"
+              [placeholder]="t.cal_placeholderDesc"></textarea>
+              
+        <div class="flex justify-end gap-2">
+          <button (click)="isFirstPopupOpen = false" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 text-xs rounded-lg border border-slate-800">{{ t.cal_cancel }}</button>
+          <button (click)="goToSecondStep(descInput.value)" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">{{ t.cal_continue }}</button>
+        </div>
+      </div>
+    }
+    @if (isSecondPopupOpen) {
+      <div class="absolute inset-x-12 top-28 bottom-28 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between z-30 shadow-2xl">
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-bold text-white uppercase">{{ t.cal_giveTitle }}</span>
+          <p class="text-[11px] text-slate-500">{{ t.cal_descLabel }} "{{ tempDescription }}"</p>
+          <input #titleInput type="text" maxlength="20" [placeholder]="t.cal_placeholderTitle" 
+             class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 mt-2">
+        </div>
+    
+        <div class="flex justify-end gap-2 border-t border-slate-800/60 pt-3">
+          <button (click)="isSecondPopupOpen = false; isFirstPopupOpen = true" class="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 text-slate-400 text-xs rounded-lg border border-slate-800">{{ t.cal_back }}</button>
+          <button (click)="confirmAndSaveEvent(titleInput.value)" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg">{{ t.cal_confirm }}</button>
+        </div>
+      </div>
+    }
+    @if (isViewPopupOpen && selectedEventToView) {
+      <div class="absolute inset-x-6 top-16 bottom-6 bg-slate-950/95 border border-slate-800 rounded-xl p-6 flex flex-col justify-between z-20 backdrop-blur-sm">
+    
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{{ t.cal_eventTitleLabel }}</span>
+            <h2 class="text-sm font-bold text-white break-all">{{ selectedEventToView.title }}</h2>
+          </div>
+          <button (click)="closeViewPopup()" class="text-slate-500 hover:text-rose-500 text-sm font-bold p-1">✕</button>
+        </div>
+
+        <div class="flex-1 flex flex-col gap-4 mt-4">
+          <div class="flex flex-col gap-0.5">
+            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{{ t.cal_eventDateLabel }}</span>
+            <span class="text-xs text-indigo-400 font-mono">{{ selectedEventToView.dateString }}</span>
+          </div>
+
+          @if (selectedEventToView.description) {
+            <div class="flex flex-col gap-1">
+              <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{{ t.cal_eventDescLabel }}</span>
+              <p class="text-xs text-slate-300 bg-slate-900/50 p-3 rounded-lg border border-slate-800/40 break-all max-h-32 overflow-y-auto">
+                {{ selectedEventToView.description }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <div class="flex justify-end border-t border-slate-800/60 pt-3">
+          <button (click)="closeViewPopup()" class="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-800 transition-colors">
+            {{ t.close }}
+          </button>
+        </div>
+
+      </div>
+    }
+      <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500">
+        @for (dayName of t.daysShort; track dayName) {
+          <div>{{ dayName }}</div>
+        }
+      </div>
+
+      <div class="grid grid-cols-7 gap-1 flex-1">
+        @for (day of daysInMonth; track day) {
+          <button (click)="selectedDay(day)" [class]="'h-12 bg-slate-900 text-sm rounded-lg transition-all cursor-pointer flex items-center justify-center duration-300 border ' + 
+        (selectedDate.getDate() === day && selectedDate.getMonth() === currentDate.getMonth() && selectedDate.getFullYear() === currentDate.getFullYear()
+          ? 'border-emerald-500 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)]' 
+          : hasEvents(day)
+            ? 'border-blue-500 text-blue-400 shadow-[0_0_12px_rgba(59,130,246,0.25)] bg-slate-900/80'
+            : 'border-slate-800/60 text-slate-200 hover:bg-indigo-600/30')">
+            {{ day }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="w-72 bg-slate-900/30 p-6 flex flex-col gap-4 overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800/60 pb-2">
+        <h3 class="text-xs font-bold tracking-wider text-slate-400 uppercase">
+          @if (eventFilterMode === 'all') {
+            {{ t.cal_allEvents }}
+          } @else {
+            {{ selectedDate | date: 'yyyy-MM-dd' }} {{ t.cal_dayEvents }}
+          }
+        </h3>
+        <button (click)="toggleFilterMode()" 
+            class="text-[11px] px-2 py-0.5 rounded border border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-indigo-500 cursor-pointer transition-colors">
+          {{ eventFilterMode === 'all' ? t.cal_filterToday : t.cal_filterAll }}
+        </button>
+      </div>
+  
+      @if (filteredEvents.length > 0) {
+        <div class="flex-1 flex flex-col justify-start gap-2 p-4 border-2 border-dashed border-slate-800 rounded-xl overflow-y-auto">
+          @for (event of filteredEvents; track event; let i = $index) {
+            <div (click)="viewEvent(event)" class="p-3 bg-slate-900 border border-slate-800 rounded-lg flex justify-between items-center gap-2 w-full">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="text-xs font-semibold text-slate-200 break-all">{{ event.title }}</span>
+                <span class="text-[10px] text-indigo-400 font-mono">{{ event.dateString }}</span>
+              </div>
+              <button (click)="deleteEvent(events.indexOf(event), $event)" 
+                  class="text-slate-600 hover:text-rose-500 p-1 rounded hover:bg-slate-800/50 transition-colors cursor-pointer text-xs flex-shrink-0">
+                🗑️
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="flex-1 flex flex-col justify-center items-center text-center p-4 border-2 border-dashed border-slate-800 rounded-xl text-slate-600">
+          <span class="text-2xl mb-1">🔔</span>
+          <p class="text-xs">
+            {{ eventFilterMode === 'all' ? t.cal_listEmpty : t.cal_dayEmpty }}
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

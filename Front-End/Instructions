@@ -1,0 +1,8 @@
+Angular:
+    https://angular.dev/overview
+
+Angular install:
+    npx @angular/cli new projectName. --directory .  /// local install
+
+Start:
+    npm start 
